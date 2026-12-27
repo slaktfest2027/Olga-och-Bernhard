@@ -1,0 +1,11 @@
+# Answers written by the local test server. Real names must never be committed.
+tools/.dev-answers.jsonl
+
+# Editor and machine-local files
+.idea/
+.vscode/
+.venv/
+.claude/settings.local.json
+__pycache__/
+.DS_Store
+Thumbs.db

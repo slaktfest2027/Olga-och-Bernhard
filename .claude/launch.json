@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "slaktfest",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["tools/dev_server.py", "--port", "5173"],
+      "port": 5173
+    },
+    {
+      "name": "slaktfest-fail",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["tools/dev_server.py", "--port", "5174", "--fail"],
+      "port": 5174
+    }
+  ]
+}

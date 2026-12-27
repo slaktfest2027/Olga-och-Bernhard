@@ -1,0 +1,451 @@
+/*
+  Släktfest 2027.
+
+  Meant to read like a printed letter: one column, a book serif that every
+  device already has, the navy and cream of the page the photograph comes from.
+  Kept deliberately conservative (no grid gap, clamp(), :has() and so on) so it
+  also works on old tablets and phones.
+*/
+
+:root {
+  --paper: #fcfaf5;
+  --ink: #1c1b19;
+  --muted: #55514a;
+  --navy: #1c2459;
+  --navy-tint: #eceef6;
+  --cream: #f4e7c3;
+  --rule: #cfc8b8;
+  --field-border: #55514a;
+  --focus: #c47f00;
+  --error: #9a1b1b;
+  --error-tint: #fbeeee;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  /* 20px at default settings, and it still follows the reader's own text size. */
+  font-size: 125%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Georgia, "Iowan Old Style", "Noto Serif", "Times New Roman", serif;
+  line-height: 1.6;
+}
+
+.page {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.1rem 4rem;
+}
+
+p {
+  margin: 0 0 1.1rem;
+}
+
+a {
+  color: var(--navy);
+}
+
+/* ---------- Opening ---------- */
+
+.lead {
+  margin: 1rem 0 1.4rem;
+  font-size: 1.45rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.photo {
+  margin: 0 -1.1rem 2rem;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.photo-band {
+  display: block;
+  padding: 0.85rem 1.1rem 1rem;
+  background: var(--navy);
+  color: var(--cream);
+  font-weight: bold;
+}
+
+.photo-credit {
+  display: block;
+  padding: 0.4rem 1.1rem 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+h1 {
+  margin: 0 0 1.2rem;
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+/* ---------- Facts ---------- */
+
+.facts {
+  margin: 0 0 1.6rem;
+  border-top: 2px solid var(--navy);
+  border-bottom: 2px solid var(--navy);
+}
+
+.facts div {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.facts div:first-child {
+  border-top: 0;
+}
+
+.facts dt {
+  font-weight: bold;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* ---------- Reply ---------- */
+
+.reply {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--navy);
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+h3,
+legend {
+  font-size: 1.2rem;
+  font-weight: bold;
+  line-height: 1.3;
+}
+
+h3 {
+  margin: 2rem 0 0.4rem;
+}
+
+.reply-by {
+  font-weight: bold;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+}
+
+.help {
+  margin: 0 0 0.7rem;
+  color: var(--muted);
+}
+
+.field {
+  margin: 0 0 1.2rem;
+}
+
+.field label,
+.name-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: bold;
+}
+
+#part-ja > .field,
+#part-nej > .field {
+  margin-top: 2rem;
+}
+
+input[type="text"],
+textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid var(--field-border);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.4;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input[type="text"]:focus,
+textarea:focus,
+input[type="radio"]:focus,
+.btn:focus,
+.remove:focus,
+a:focus,
+.thanks:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.thanks:focus {
+  outline-offset: 6px;
+}
+
+.is-invalid {
+  border-color: var(--error) !important;
+  background: var(--error-tint) !important;
+}
+
+.error {
+  margin: 0.4rem 0 0;
+  color: var(--error);
+  font-weight: bold;
+}
+
+/* A whole row you can tap, with a real radio button in it. */
+.choice {
+  display: flex;
+  align-items: center;
+  min-height: 3.2rem;
+  margin: 0 0 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--field-border);
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0 0.8rem 0 0;
+  accent-color: var(--navy);
+}
+
+.choice.is-checked {
+  border-color: var(--navy);
+  background: var(--navy-tint);
+  box-shadow: inset 0 0 0 1px var(--navy);
+}
+
+.person {
+  margin: 0 0 1rem;
+  padding: 0.9rem 0.9rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--navy);
+  background: #fffefb;
+}
+
+.person legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.person .field {
+  clear: both;
+  margin-bottom: 0.8rem;
+}
+
+.remove {
+  display: inline-block;
+  min-height: 2.6rem;
+  margin: 0;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 3.4rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--navy);
+  border-radius: 4px;
+  background: var(--navy);
+  color: #fff;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: bold;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--navy);
+}
+
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+#send-area {
+  margin-top: 2rem;
+}
+
+.summary {
+  margin-bottom: 1rem;
+  font-weight: bold;
+}
+
+.notice {
+  margin: 0 0 1.2rem;
+  padding: 0.9rem 1rem 0.1rem;
+  border: 2px solid var(--navy);
+  background: #fff;
+}
+
+.notice-error {
+  border-color: var(--error);
+  background: var(--error-tint);
+}
+
+.notice .btn {
+  margin-bottom: 0.3rem;
+}
+
+.thanks {
+  padding: 1.2rem 1.1rem 1.3rem;
+  border: 2px solid var(--navy);
+  background: #fff;
+}
+
+.thanks h3 {
+  margin-top: 0;
+  font-size: 1.4rem;
+}
+
+.thanks ul {
+  margin: 0 0 1.1rem;
+  padding-left: 1.3rem;
+}
+
+/* ---------- Sign-off ---------- */
+
+.signoff {
+  margin-top: 3rem;
+}
+
+.organisers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foot {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.foot p:empty {
+  display: none;
+}
+
+/* ---------- Draft banner (only while config.js is unfinished) ---------- */
+
+.draft {
+  padding: 0.7rem 1.1rem;
+  background: var(--error);
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Narrow phones ---------- */
+
+@media (max-width: 23em) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 40em) {
+  .page {
+    padding-top: 2.5rem;
+  }
+
+  .photo {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .facts div {
+    display: flex;
+  }
+
+  .facts dt {
+    flex: none;
+    width: 5.5rem;
+  }
+
+  .age {
+    display: flex;
+  }
+
+  .age .choice {
+    flex: 1 1 0;
+  }
+
+  .age .choice + .choice {
+    margin-left: 0.6rem;
+  }
+
+  .organisers {
+    -webkit-columns: 2;
+    columns: 2;
+  }
+}
+
+@media print {
+  .reply,
+  .draft {
+    display: none;
+  }
+}

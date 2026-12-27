@@ -1,0 +1,376 @@
+// The reply form. Plain, old-fashioned JavaScript on purpose: no build step,
+// no libraries, and it runs on old tablets and phones too.
+(function () {
+  'use strict';
+
+  var CONFIG = window.SLAKTFEST || {};
+  var MAX_PERSONS = 20;
+  var SEND_TIMEOUT_MS = 25000;
+  var AGE_LABELS = { '12plus': '12 år eller äldre', 'under12': 'barn under 12 år' };
+
+  function $(id) { return document.getElementById(id); }
+
+  function isMissing(value) {
+    return !value || /^\[NEEDS INPUT/.test(value);
+  }
+
+  // On your own computer the form never talks to the real sheet: it posts to
+  // tools/dev_server.py instead, so testing can't put rubbish among the answers.
+  var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var endpoint = isLocal ? '/rsvp' : (isMissing(CONFIG.endpoint) ? '' : CONFIG.endpoint);
+  var contactEmail = isMissing(CONFIG.contactEmail) ? '' : CONFIG.contactEmail;
+
+  var form = $('osa');
+  var partJa = $('part-ja');
+  var partNej = $('part-nej');
+  var persons = $('persons');
+  var addButton = $('add-person');
+  var sendArea = $('send-area');
+  var sendButton = $('send');
+  var summary = $('summary');
+  var sendError = $('send-error');
+  var thanks = $('thanks');
+  var template = $('person-tpl');
+
+  // One id per visit. Sending again with the same id replaces the earlier
+  // answer in the sheet, which is what "Ändra mitt svar" relies on.
+  var answerId = makeId();
+  var rowCounter = 0;
+  var sending = false;
+
+  // ---------- Page furniture ----------
+
+  function showDraftBanner() {
+    var missing = [];
+    if (isMissing(CONFIG.endpoint)) missing.push('adressen dit svaren skickas');
+    if (isMissing(CONFIG.contactEmail)) missing.push('kontaktadress');
+    if (!missing.length) return;
+    var banner = $('draft');
+    banner.textContent = 'UTKAST. Sidan är inte klar att skickas ut. Saknas i js/config.js: ' +
+      missing.join(', ') + '.' + (isLocal ? ' (Testläge: svaren sparas bara på den här datorn.)' : '');
+    banner.hidden = false;
+  }
+
+  function fillStaticText() {
+    if (CONFIG.replyBy) {
+      $('reply-by').textContent = CONFIG.replyBy;
+      $('reply-by').hidden = false;
+    }
+    $('privacy').textContent = CONFIG.privacy || '';
+
+    if (contactEmail) {
+      var links = document.querySelectorAll('[data-contact-link]');
+      for (var i = 0; i < links.length; i++) {
+        links[i].href = 'mailto:' + contactEmail;
+        links[i].textContent = contactEmail;
+      }
+      $('thanks-contact').hidden = false;
+    }
+  }
+
+  // ---------- Choice rows ----------
+
+  // Marks the tapped row. Done with a class because :has() is too new for
+  // the oldest devices we expect.
+  function syncChoices(scope) {
+    var radios = scope.querySelectorAll('.choice input[type="radio"]');
+    for (var i = 0; i < radios.length; i++) {
+      var row = radios[i].parentNode;
+      if (radios[i].checked) row.classList.add('is-checked');
+      else row.classList.remove('is-checked');
+    }
+  }
+
+  function attendingValue() {
+    var radios = form.querySelectorAll('input[name="attending"]');
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked) return radios[i].value;
+    }
+    return '';
+  }
+
+  function onAttendingChange() {
+    var value = attendingValue();
+    partJa.hidden = value !== 'ja';
+    partNej.hidden = value !== 'nej';
+    sendArea.hidden = !value;
+    $('err-attending').hidden = true;
+    sendError.hidden = true;
+    if (value === 'ja' && !persons.children.length) addPerson(false);
+    syncChoices(form);
+    updateSummary();
+  }
+
+  // ---------- People ----------
+
+  function addPerson(focus) {
+    if (persons.children.length >= MAX_PERSONS) return;
+    rowCounter += 1;
+    var holder = document.createElement('div');
+    holder.appendChild(document.importNode(template.content, true));
+    var row = holder.querySelector('.person');
+
+    var nameId = 'namn-' + rowCounter;
+    row.querySelector('.name-label').setAttribute('for', nameId);
+    var nameInput = row.querySelector('.name');
+    nameInput.id = nameId;
+    nameInput.setAttribute('autocomplete', persons.children.length ? 'off' : 'name');
+    row.querySelector('.name-error').id = nameId + '-fel';
+
+    var radios = row.querySelectorAll('input[type="radio"]');
+    for (var i = 0; i < radios.length; i++) radios[i].name = 'alder-' + rowCounter;
+
+    persons.appendChild(row);
+    renumber();
+    syncChoices(row);
+    updateSummary();
+    if (focus) nameInput.focus();
+  }
+
+  function removePerson(row) {
+    persons.removeChild(row);
+    renumber();
+    updateSummary();
+    addButton.focus();
+  }
+
+  function renumber() {
+    var rows = persons.children;
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].querySelector('.person-nr').textContent = String(i + 1);
+      rows[i].querySelector('.age').setAttribute('aria-label', 'Ålder, person ' + (i + 1));
+      // You can't remove the only row: there is nothing to answer without it.
+      rows[i].querySelector('.remove').hidden = rows.length === 1;
+    }
+    addButton.hidden = rows.length >= MAX_PERSONS;
+  }
+
+  function readPersons() {
+    var list = [];
+    var rows = persons.children;
+    for (var i = 0; i < rows.length; i++) {
+      var name = clean(rows[i].querySelector('.name').value);
+      if (!name) continue; // empty rows are simply left out
+      var under12 = rows[i].querySelector('input[value="under12"]').checked;
+      list.push({ name: name, age: under12 ? 'under12' : '12plus' });
+    }
+    return list;
+  }
+
+  function clean(text) {
+    return String(text || '').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+  }
+
+  function countText(list) {
+    var older = 0;
+    var children = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].age === 'under12') children += 1; else older += 1;
+    }
+    var parts = [];
+    if (older) parts.push(older + ' som är 12 år eller äldre');
+    if (children) parts.push(children + ' barn under 12 år');
+    return parts.join(' och ');
+  }
+
+  function updateSummary() {
+    var text = '';
+    if (attendingValue() === 'ja') {
+      var list = readPersons();
+      if (list.length) {
+        text = 'Du anmäler ' + list.length + (list.length === 1 ? ' person: ' : ' personer: ') +
+          countText(list) + '.';
+      }
+    }
+    summary.textContent = text;
+    summary.hidden = !text;
+  }
+
+  // ---------- Sending ----------
+
+  function setInvalid(input, errorEl, invalid) {
+    if (invalid) input.classList.add('is-invalid'); else input.classList.remove('is-invalid');
+    if (invalid) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    errorEl.hidden = !invalid;
+  }
+
+  // Returns what to send, or null after pointing out what is missing.
+  function collect() {
+    var attending = attendingValue();
+    if (!attending) {
+      $('err-attending').hidden = false;
+      form.querySelector('input[name="attending"]').focus();
+      return null;
+    }
+
+    if (attending === 'nej') {
+      var decliner = $('decliner');
+      var name = clean(decliner.value);
+      setInvalid(decliner, $('err-decliner'), !name);
+      if (!name) { decliner.focus(); return null; }
+      return { id: answerId, attending: false, persons: [{ name: name, age: '12plus' }], diet: '' };
+    }
+
+    var list = readPersons();
+    var firstName = persons.querySelector('.name');
+    setInvalid(firstName, persons.querySelector('.name-error'), !list.length);
+    if (!list.length) { firstName.focus(); return null; }
+    return { id: answerId, attending: true, persons: list, diet: clean($('diet').value) };
+  }
+
+  function setSending(on) {
+    sending = on;
+    sendButton.disabled = on;
+    sendButton.textContent = on ? 'Skickar …' : 'Skicka svar';
+  }
+
+  function send(payload) {
+    if (!endpoint) {
+      return Promise.reject(new Error('not-configured'));
+    }
+    var options = {
+      method: 'POST',
+      // text/plain keeps this a "simple" request, which is what a Google
+      // Apps Script web app can answer from another site.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    };
+    var timer = null;
+    if (window.AbortController) {
+      var controller = new AbortController();
+      options.signal = controller.signal;
+      timer = setTimeout(function () { controller.abort(); }, SEND_TIMEOUT_MS);
+    }
+    return fetch(endpoint, options).then(function (response) {
+      if (!response.ok) throw new Error('http-' + response.status);
+      return response.json();
+    }).then(function (result) {
+      if (timer) clearTimeout(timer);
+      if (!result || result.ok !== true) throw new Error('rejected');
+    }, function (error) {
+      if (timer) clearTimeout(timer);
+      throw error;
+    });
+  }
+
+  function answerAsText(payload) {
+    var lines = ['Svar på intressekollen inför släktfesten den 28 augusti 2027.', ''];
+    if (!payload.attending) {
+      lines.push('Vi kan tyvärr inte komma.', '', 'Namn: ' + payload.persons[0].name);
+    } else {
+      lines.push('Vi vill gärna komma:');
+      for (var i = 0; i < payload.persons.length; i++) {
+        lines.push('- ' + payload.persons[i].name + ' (' + AGE_LABELS[payload.persons[i].age] + ')');
+      }
+      if (payload.diet) lines.push('', 'Specialkost: ' + payload.diet);
+    }
+    return lines.join('\r\n');
+  }
+
+  function showSendError(payload, error) {
+    var notConfigured = error && error.message === 'not-configured';
+    $('send-error-text').textContent = notConfigured
+      ? 'Formuläret är inte inkopplat ännu.'
+      : (contactEmail
+        ? 'Försök gärna en gång till. Om det fortfarande inte går kan du skicka svaret som ett mejl med knappen här under.'
+        : 'Försök gärna en gång till om en liten stund.');
+    if (contactEmail) {
+      $('send-error-mail-link').href = 'mailto:' + contactEmail +
+        '?subject=' + encodeURIComponent('Svar: släktfest 2027') +
+        '&body=' + encodeURIComponent(answerAsText(payload));
+      $('send-error-mail').hidden = false;
+    }
+    sendError.hidden = false;
+  }
+
+  function showThanks(payload) {
+    var list = $('thanks-list');
+    while (list.firstChild) list.removeChild(list.firstChild);
+
+    if (payload.attending) {
+      $('thanks-lead').textContent = 'Vi har antecknat ' + payload.persons.length +
+        (payload.persons.length === 1 ? ' person:' : ' personer:');
+      for (var i = 0; i < payload.persons.length; i++) {
+        var item = document.createElement('li');
+        item.textContent = payload.persons[i].name + ', ' + AGE_LABELS[payload.persons[i].age];
+        list.appendChild(item);
+      }
+      $('thanks-diet').textContent = payload.diet ? 'Specialkost: ' + payload.diet : '';
+      $('thanks-note').textContent = 'Svaret är inte bindande. Vi återkommer med en riktig inbjudan.';
+    } else {
+      $('thanks-lead').textContent = 'Vi har antecknat att ni tyvärr inte kan komma. Tack för att du svarade, ' +
+        payload.persons[0].name + '.';
+      $('thanks-diet').textContent = '';
+      $('thanks-note').textContent = 'Skulle det ändra sig är ni varmt välkomna att svara igen.';
+    }
+    list.hidden = !payload.attending;
+    $('thanks-diet').hidden = !$('thanks-diet').textContent;
+
+    form.hidden = true;
+    thanks.hidden = false;
+    thanks.focus();
+    // Scroll to the "Svara här" heading, so the receipt isn't glued to the top edge.
+    var section = $('svara');
+    if (section.scrollIntoView) section.scrollIntoView();
+  }
+
+  function onSubmit(event) {
+    event.preventDefault();
+    if (sending) return;
+    sendError.hidden = true;
+    var payload = collect();
+    if (!payload) return;
+
+    setSending(true);
+    send(payload).then(function () {
+      setSending(false);
+      showThanks(payload);
+    }, function (error) {
+      setSending(false);
+      showSendError(payload, error);
+    });
+  }
+
+  function makeId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var id = '';
+    for (var i = 0; i < 32; i++) id += Math.floor(Math.random() * 16).toString(16);
+    return id;
+  }
+
+  // ---------- Wiring ----------
+
+  form.addEventListener('change', function (event) {
+    var target = event.target;
+    if (target.name === 'attending') onAttendingChange();
+    else if (target.type === 'radio') { syncChoices(form); updateSummary(); }
+  });
+
+  form.addEventListener('input', function (event) {
+    var target = event.target;
+    if (target.classList.contains('is-invalid') && clean(target.value)) {
+      var errorEl = target.id === 'decliner' ? $('err-decliner') : $(target.id + '-fel');
+      setInvalid(target, errorEl, false);
+    }
+    if (target.classList.contains('name')) updateSummary();
+  });
+
+  persons.addEventListener('click', function (event) {
+    if (event.target.classList.contains('remove')) removePerson(event.target.parentNode);
+  });
+
+  addButton.addEventListener('click', function () { addPerson(true); });
+  form.addEventListener('submit', onSubmit);
+
+  $('change').addEventListener('click', function () {
+    thanks.hidden = true;
+    form.hidden = false;
+    form.querySelector('input[name="attending"]:checked').focus();
+  });
+
+  showDraftBanner();
+  fillStaticText();
+  form.hidden = false;
+  // Browsers may restore a ticked choice after "back" or reload.
+  if (attendingValue()) onAttendingChange();
+})();

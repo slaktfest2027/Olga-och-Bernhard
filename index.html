@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Släktfest 2027 – Olga och Bernhards ättlingar</title>
+  <meta name="description" content="Intressekoll inför släktfest lördagen den 28 augusti 2027 på Boule Bar, Haga Norra, Stockholm.">
+  <!-- A family page: keep it out of search engines. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="draft" class="draft" hidden></div>
+
+  <main class="page">
+
+    <p class="lead">Vet du hur stor släkt du har?<br>Och vet du varför vi känner varandra?</p>
+
+    <figure class="photo">
+      <img src="assets/huset.jpg" width="1307" height="885"
+           alt="Ett stort ljusgult hus i två våningar med grusplan framför, fotograferat i höstljus.">
+      <figcaption>
+        <span class="photo-band">Det var här alla samlades en gång</span>
+        <span class="photo-credit">Fotografi av Ulf Dahlin</span>
+      </figcaption>
+    </figure>
+
+    <h1>Intressekoll inför släktfest för ”Olga och Bernhards ättlingar”</h1>
+
+    <p>Vad sägs om att umgås under lättsamma former, spela ett parti boule och äta brunch/lunch, mingla och minnas, få ansikten på släktingar och kanske nya vänner?</p>
+
+    <p>Allt det kan du få:</p>
+
+    <dl class="facts">
+      <div>
+        <dt>När</dt>
+        <dd>Lördagen den 28 augusti 2027</dd>
+      </div>
+      <div>
+        <dt>Var</dt>
+        <dd>Boule Bar, Haga Norra, Stockholm</dd>
+      </div>
+      <div>
+        <dt>Tider</dt>
+        <dd>Boulebanor finns tillgängliga från 12.00. Brunch/lunch serveras från ca 13.30.</dd>
+      </div>
+      <div>
+        <dt>Pris</dt>
+        <dd>Hela kalaset kommer att kosta ca 450 kronor per vuxen, halva priset för barn under 12 år. Vi återkommer med exakt besked i inbjudan.</dd>
+      </div>
+    </dl>
+
+    <p>Vi (arrangörsgänget och restaurangen) behöver veta hur många som vill delta. Ditt svar är inte bindande ännu utan grund för planeringen.</p>
+
+    <section class="reply" id="svara" aria-labelledby="svara-rubrik">
+      <h2 id="svara-rubrik">Svara här</h2>
+      <p id="reply-by" class="reply-by" hidden></p>
+
+      <noscript>
+        <p class="notice">Formuläret fungerar inte i den här webbläsaren. Svara i stället med ett mejl till arrangörerna: skriv namnen på alla som kommer och vilka som är under 12 år.</p>
+      </noscript>
+
+      <form id="osa" novalidate hidden>
+
+        <fieldset class="question" id="q-attending">
+          <legend>Kan ni komma?</legend>
+          <label class="choice">
+            <input type="radio" name="attending" value="ja">
+            <span>Ja, vi vill gärna komma</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="attending" value="nej">
+            <span>Nej, vi kan tyvärr inte komma</span>
+          </label>
+          <p class="error" id="err-attending" hidden>Välj ett av alternativen här ovanför.</p>
+        </fieldset>
+
+        <div id="part-ja" hidden>
+          <h3>Vilka kommer?</h3>
+          <p class="help">Skriv namnet på alla som kommer, även dig själv. En person i varje ruta.</p>
+
+          <div id="persons"></div>
+
+          <button type="button" id="add-person" class="btn btn-secondary">+ Lägg till en person</button>
+
+          <div class="field">
+            <label for="diet">Specialkost</label>
+            <p class="help" id="diet-help">Behöver någon till exempel vegetariskt, veganskt, laktosfritt eller glutenfritt? Skriv vem och vad. Lämna rutan tom annars.</p>
+            <textarea id="diet" rows="3" maxlength="500" aria-describedby="diet-help"></textarea>
+          </div>
+        </div>
+
+        <div id="part-nej" hidden>
+          <div class="field">
+            <label for="decliner">Ditt namn</label>
+            <p class="help" id="decliner-help">Så att vi vet vem som har svarat.</p>
+            <input type="text" id="decliner" maxlength="120" autocomplete="name" autocapitalize="words" spellcheck="false" aria-describedby="decliner-help">
+            <p class="error" id="err-decliner" hidden>Skriv ditt namn här.</p>
+          </div>
+        </div>
+
+        <div id="send-area" hidden>
+          <p id="summary" class="summary" aria-live="polite"></p>
+
+          <div id="send-error" class="notice notice-error" role="alert" hidden>
+            <p><strong>Det gick tyvärr inte att skicka svaret.</strong></p>
+            <p id="send-error-text"></p>
+            <p id="send-error-mail" hidden><a id="send-error-mail-link" class="btn btn-secondary" href="#">Skicka svaret som mejl i stället</a></p>
+          </div>
+
+          <button type="submit" id="send" class="btn">Skicka svar</button>
+        </div>
+      </form>
+
+      <div id="thanks" class="thanks" tabindex="-1" hidden>
+        <h3 id="thanks-title">Tack, vi har fått ditt svar!</h3>
+        <p id="thanks-lead"></p>
+        <ul id="thanks-list"></ul>
+        <p id="thanks-diet" hidden></p>
+        <p id="thanks-note">Svaret är inte bindande. Vi återkommer med en riktig inbjudan.</p>
+        <p id="thanks-contact" hidden>Har något blivit fel? Tryck på knappen här under, eller mejla <a data-contact-link href="#"></a>.</p>
+        <button type="button" id="change" class="btn btn-secondary">Ändra mitt svar</button>
+      </div>
+    </section>
+
+    <section class="signoff">
+      <p>Varmt välkommen med anmälan, vi ser så mycket fram mot att få träffa dig och din familj!</p>
+      <ul class="organisers">
+        <li>Margareta, Maj-maj, Thorsson</li>
+        <li>Marie Hyslop</li>
+        <li>Magnus Ehrenborg</li>
+        <li>Catharina Färnqvist</li>
+        <li>Fredrik Wachtmeister</li>
+        <li>Thomas Lindman</li>
+        <li>Astrid Stockenberg</li>
+      </ul>
+    </section>
+
+    <footer class="foot">
+      <p id="privacy"></p>
+    </footer>
+
+  </main>
+
+  <template id="person-tpl">
+    <fieldset class="person">
+      <legend>Person <span class="person-nr"></span></legend>
+      <div class="field">
+        <label class="name-label">Namn</label>
+        <input type="text" class="name" maxlength="80" autocapitalize="words" spellcheck="false">
+        <p class="error name-error" hidden>Skriv ett namn här.</p>
+      </div>
+      <div class="age">
+        <label class="choice choice-small">
+          <input type="radio" value="12plus" checked>
+          <span>12 år eller äldre</span>
+        </label>
+        <label class="choice choice-small">
+          <input type="radio" value="under12">
+          <span>Barn under 12 år</span>
+        </label>
+      </div>
+      <button type="button" class="remove">Ta bort den här personen</button>
+    </fieldset>
+  </template>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
