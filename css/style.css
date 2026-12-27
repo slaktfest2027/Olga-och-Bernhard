@@ -1,19 +1,47 @@
 /*
   Släktfest 2027.
 
-  Meant to read like a printed letter: one column, a book serif that every
-  device already has, the navy and cream of the page the photograph comes from.
+  Meant to read like a letter with a snapshot from the family album glued in:
+  one column, a friendly slab serif, a handwritten note under the photograph,
+  and the green and ochre of an old Swedish country house.
   Kept deliberately conservative (no grid gap, clamp(), :has() and so on) so it
   also works on old tablets and phones.
 */
+
+/* Fonts are served from this site, never from another one. Both are under the
+   SIL Open Font License; the licence texts are next to the files. */
+@font-face {
+  font-family: "Bitter";
+  src: url("../assets/fonts/bitter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bitter";
+  src: url("../assets/fonts/bitter-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kalam";
+  src: url("../assets/fonts/kalam.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --paper: #fcfaf5;
   --ink: #1c1b19;
   --muted: #55514a;
-  --navy: #1c2459;
-  --navy-tint: #eceef6;
-  --cream: #f4e7c3;
+  --accent: #2c4a3a;
+  --accent-tint: #e7efe9;
+  --ochre: #c8952c;
+  --pen: #3a2e22;
   --rule: #cfc8b8;
   --field-border: #55514a;
   --focus: #c47f00;
@@ -35,7 +63,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: Georgia, "Iowan Old Style", "Noto Serif", "Times New Roman", serif;
+  font-family: "Bitter", Georgia, "Iowan Old Style", "Noto Serif", "Times New Roman", serif;
   line-height: 1.6;
 }
 
@@ -50,55 +78,155 @@ p {
 }
 
 a {
-  color: var(--navy);
+  color: var(--accent);
 }
 
 /* ---------- Opening ---------- */
 
 .lead {
-  margin: 1rem 0 1.4rem;
-  font-size: 1.45rem;
+  margin: 1rem 0 1.8rem;
+  font-size: 1.4rem;
   font-style: italic;
   line-height: 1.35;
+  text-align: center;
 }
 
+/* The photograph, mounted like a print in an album: white edge, four photo
+   corners, set down slightly crooked. */
 .photo {
-  margin: 0 -1.1rem 2rem;
+  margin: 0 0 2.4rem;
 }
 
-.photo img {
+.print {
+  position: relative;
+  margin: 0 0.6rem;
+  padding: 0.5rem;
+  border: 1px solid #d8d1c2;
+  background: #fff;
+  -webkit-transform: rotate(-1.3deg);
+  transform: rotate(-1.3deg);
+}
+
+.print img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.photo-band {
-  display: block;
-  padding: 0.85rem 1.1rem 1rem;
-  background: var(--navy);
-  color: var(--cream);
-  font-weight: bold;
+.corner {
+  position: absolute;
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.corner-tl {
+  top: -0.3rem;
+  left: -0.3rem;
+  background: linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+}
+
+.corner-tr {
+  top: -0.3rem;
+  right: -0.3rem;
+  background: linear-gradient(225deg, var(--accent) 50%, transparent 50%);
+}
+
+.corner-br {
+  right: -0.3rem;
+  bottom: -0.3rem;
+  background: linear-gradient(315deg, var(--accent) 50%, transparent 50%);
+}
+
+.corner-bl {
+  bottom: -0.3rem;
+  left: -0.3rem;
+  background: linear-gradient(45deg, var(--accent) 50%, transparent 50%);
+}
+
+/* The note someone wrote under it, with an arrow up at the house. */
+.photo-note {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin: 0.9rem 0 0;
+  color: var(--pen);
+}
+
+.photo-arrow {
+  flex: none;
+  width: 1.8rem;
+  height: 2.2rem;
+  margin: -0.2rem 0.25rem 0 0;
+}
+
+.photo-note-text {
+  /* On a phone the note takes two lines. Keeping it narrow lets the arrow and
+     the note sit together in the middle instead of the arrow ending up at the
+     far left edge. */
+  max-width: 8em;
+  padding-top: 0.75rem;
+  font-family: "Kalam", "Segoe Print", "Bradley Hand", "Noteworthy", cursive;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-align: left;
+  -webkit-transform: rotate(-2deg);
+  transform: rotate(-2deg);
 }
 
 .photo-credit {
   display: block;
-  padding: 0.4rem 1.1rem 0;
+  margin-top: 0.9rem;
   color: var(--muted);
   font-size: 0.8rem;
+  text-align: center;
 }
 
+/* The title: same words as in the letter, with "släktfest" given room. */
 h1 {
-  margin: 0 0 1.2rem;
-  font-size: 1.6rem;
+  margin: 0 0 2rem;
+  font-weight: normal;
   line-height: 1.25;
+  text-align: center;
+}
+
+h1 span {
+  display: block;
+}
+
+.h1-pre {
+  font-size: 1.15rem;
+  font-style: italic;
+}
+
+.h1-main {
+  margin: 0.1rem 0 0.25rem;
+  color: var(--accent);
+  font-size: 2.7rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: capitalize;
+}
+
+.h1-post {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+h1:after {
+  content: "";
+  display: block;
+  width: 3.2rem;
+  height: 3px;
+  margin: 1.2rem auto 0;
+  background: var(--ochre);
 }
 
 /* ---------- Facts ---------- */
 
 .facts {
   margin: 0 0 1.6rem;
-  border-top: 2px solid var(--navy);
-  border-bottom: 2px solid var(--navy);
+  border-top: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
 }
 
 .facts div {
@@ -123,7 +251,7 @@ h1 {
 .reply {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
-  border-top: 2px solid var(--navy);
+  border-top: 2px solid var(--accent);
 }
 
 h2 {
@@ -244,20 +372,20 @@ a:focus,
   width: 1.4rem;
   height: 1.4rem;
   margin: 0 0.8rem 0 0;
-  accent-color: var(--navy);
+  accent-color: var(--accent);
 }
 
 .choice.is-checked {
-  border-color: var(--navy);
-  background: var(--navy-tint);
-  box-shadow: inset 0 0 0 1px var(--navy);
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .person {
   margin: 0 0 1rem;
   padding: 0.9rem 0.9rem 0.5rem;
   border: 1px solid var(--rule);
-  border-left: 4px solid var(--navy);
+  border-left: 4px solid var(--accent);
   background: #fffefb;
 }
 
@@ -279,7 +407,7 @@ a:focus,
   padding: 0.3rem 0;
   border: 0;
   background: none;
-  color: var(--navy);
+  color: var(--accent);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -291,9 +419,9 @@ a:focus,
   min-height: 3.4rem;
   margin: 0;
   padding: 0.8rem 1rem;
-  border: 2px solid var(--navy);
+  border: 2px solid var(--accent);
   border-radius: 4px;
-  background: var(--navy);
+  background: var(--accent);
   color: #fff;
   font: inherit;
   font-size: 1.15rem;
@@ -308,7 +436,7 @@ a:focus,
 
 .btn-secondary {
   background: #fff;
-  color: var(--navy);
+  color: var(--accent);
 }
 
 .btn[disabled] {
@@ -328,7 +456,7 @@ a:focus,
 .notice {
   margin: 0 0 1.2rem;
   padding: 0.9rem 1rem 0.1rem;
-  border: 2px solid var(--navy);
+  border: 2px solid var(--accent);
   background: #fff;
 }
 
@@ -343,7 +471,7 @@ a:focus,
 
 .thanks {
   padding: 1.2rem 1.1rem 1.3rem;
-  border: 2px solid var(--navy);
+  border: 2px solid var(--accent);
   background: #fff;
 }
 
@@ -411,9 +539,12 @@ a:focus,
     padding-top: 2.5rem;
   }
 
-  .photo {
-    margin-left: 0;
-    margin-right: 0;
+  .h1-main {
+    font-size: 3.3rem;
+  }
+
+  .photo-note-text {
+    max-width: none;
   }
 
   .facts div {

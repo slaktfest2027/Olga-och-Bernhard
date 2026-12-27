@@ -15,12 +15,18 @@ Mostly older relatives who are not used to computers, on whatever device they ha
 
 ## Look
 
-It should read like a printed family letter, not a web product. Georgia, the navy and cream from the book page the photograph comes from, thin rules, square-ish corners. No gradients, shadows, icons, emoji, illustrations, tracked uppercase labels or decorative effects. Use the real photograph and the organisers' own wording.
+It should read like a family letter with a snapshot from the album glued in, not a web product. Plain, with a little fun:
+
+- Text is set in Bitter, a friendly slab serif. The only handwriting (Kalam) is the note under the photograph.
+- The photograph is mounted like an album print: white edge, photo corners, slightly crooked, with the handwritten note "Det var här alla samlades en gång" and an arrow under it.
+- Colours are the dark green and ochre of an old Swedish country house on warm paper. No blue: the organiser asked for it to be removed.
+- Thin rules and square-ish corners. No gradients, shadows, icons, emoji, illustrations, tracked uppercase labels or animation.
+- Use the real photograph and the organisers' own wording. The title is their sentence, only set on three lines.
 
 ## Technical rules
 
 - Plain HTML, CSS and JavaScript. No build step, frameworks or packages.
-- Nothing is loaded from other sites: no web fonts, CDNs, analytics or embeds.
+- Nothing is loaded from other sites: no CDNs, analytics or embeds. The two fonts are files in `assets/fonts/`, with their licence texts beside them.
 - Old-browser safe. In CSS avoid flex `gap`, `clamp()`/`min()`, `:has()` and nesting. In JavaScript keep to `var`, plain functions and `fetch`; no modules, arrow functions, optional chaining or `async`.
 - User text goes into the page with `textContent`, never `innerHTML`.
 - The form posts JSON as `text/plain`. That is what lets the Apps Script web app answer a page on another site; do not change the content type.

@@ -7,6 +7,7 @@
   <meta name="description" content="Intressekoll inför släktfest lördagen den 28 augusti 2027 på Boule Bar, Haga Norra, Stockholm.">
   <!-- A family page: keep it out of search engines. -->
   <meta name="robots" content="noindex, nofollow">
+  <link rel="preload" href="assets/fonts/bitter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,15 +19,32 @@
     <p class="lead">Vet du hur stor släkt du har?<br>Och vet du varför vi känner varandra?</p>
 
     <figure class="photo">
-      <img src="assets/huset.jpg" width="1307" height="885"
-           alt="Ett stort ljusgult hus i två våningar med grusplan framför, fotograferat i höstljus.">
+      <div class="print">
+        <img src="assets/huset.jpg" width="1307" height="885"
+             alt="Ett stort ljusgult hus i två våningar med grusplan framför, fotograferat i höstljus.">
+        <span class="corner corner-tl" aria-hidden="true"></span>
+        <span class="corner corner-tr" aria-hidden="true"></span>
+        <span class="corner corner-br" aria-hidden="true"></span>
+        <span class="corner corner-bl" aria-hidden="true"></span>
+      </div>
       <figcaption>
-        <span class="photo-band">Det var här alla samlades en gång</span>
+        <span class="photo-note">
+          <svg class="photo-arrow" viewBox="18 0 46 56" aria-hidden="true" focusable="false">
+            <path d="M59 46 C 49 49, 39 44, 34 34 S 29 18, 30 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M21 20 L30 8 L40 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="photo-note-text">Det var här alla samlades en gång</span>
+        </span>
         <span class="photo-credit">Fotografi av Ulf Dahlin</span>
       </figcaption>
     </figure>
 
-    <h1>Intressekoll inför släktfest för ”Olga och Bernhards ättlingar”</h1>
+    <!-- The same sentence as in the letter; the spans only set it on three lines. -->
+    <h1>
+      <span class="h1-pre">Intressekoll inför</span>
+      <span class="h1-main">släktfest</span>
+      <span class="h1-post">för ”Olga och Bernhards ättlingar”</span>
+    </h1>
 
     <p>Vad sägs om att umgås under lättsamma former, spela ett parti boule och äta brunch/lunch, mingla och minnas, få ansikten på släktingar och kanske nya vänner?</p>
 

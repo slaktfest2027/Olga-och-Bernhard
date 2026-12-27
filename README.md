@@ -78,6 +78,7 @@ Nothing here costs money. The one thing that can be worth paying for is an own a
 - `js/config.js`: settings, see above.
 - `js/main.js`: the form.
 - `assets/huset.jpg`: the photograph, cropped from the draft invitation.
+- `assets/fonts/`: the fonts Bitter (text) and Kalam (the handwritten note), both under the SIL Open Font License. The licence texts are in the same folder.
 - `apps-script/Code.gs`: the script that goes into the Google Sheet. Not used by the page directly.
 - `tools/dev_server.py`: local preview server.
 
