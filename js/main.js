@@ -49,9 +49,12 @@
     if (isMissing(CONFIG.endpoint)) missing.push('adressen dit svaren skickas');
     if (isMissing(CONFIG.contactEmail)) missing.push('kontaktadress');
     if (isPlaceholder(CONFIG.replyBy)) missing.push('sista svarsdag');
+    // Open questions marked by hand in index.html.
+    var marks = document.querySelectorAll('[data-missing]');
+    for (var i = 0; i < marks.length; i++) missing.push(marks[i].getAttribute('data-missing'));
     if (!missing.length) return;
     var banner = $('draft');
-    banner.textContent = 'UTKAST. Sidan är inte klar att skickas ut. Saknas i js/config.js: ' +
+    banner.textContent = 'UTKAST. Sidan är inte klar att skickas ut. Saknas: ' +
       missing.join(', ') + '.' + (isLocal ? ' (Testläge: svaren sparas bara på den här datorn.)' : '');
     banner.hidden = false;
   }

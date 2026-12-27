@@ -579,6 +579,12 @@ a:focus,
   font-weight: bold;
 }
 
+/* A mark on a line of its own, under the text it is about. */
+.missing-block {
+  display: block;
+  margin-top: 0.4rem;
+}
+
 .draft {
   padding: 0.7rem 1.1rem;
   background: var(--error);

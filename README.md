@@ -15,7 +15,7 @@ If sending fails, the guest is offered a button that opens a ready-written email
 
 ## Before the link goes out
 
-Fill in `js/config.js`. While anything there still starts with `[NEEDS INPUT`, the page shows a red "UTKAST" banner, and a red "SAKNAS" mark in the text where the value belongs.
+Fill in `js/config.js`. While anything there still starts with `[NEEDS INPUT`, the page shows a red "UTKAST" banner, and a red "SAKNAS" mark in the text where the value belongs. One more mark sits by the price in `index.html`, for the open question whether half price is for children under 12 or 12 and under; delete that element by hand once the price line and the form agree.
 
 - `endpoint`: the address answers are sent to. See "Collecting the answers" below.
 - `contactEmail`: who guests can write to. Also used for the email fallback.
