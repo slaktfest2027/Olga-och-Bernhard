@@ -518,6 +518,10 @@ a:focus,
   padding-left: 1.3rem;
 }
 
+.thanks .btn + .btn {
+  margin-top: 0.7rem;
+}
+
 /* ---------- Sign-off ---------- */
 
 /* Centred like the title, so the letter closes the way it opens. */

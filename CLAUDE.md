@@ -51,11 +51,11 @@ python tools/dev_server.py
 
 Then open http://localhost:5173. `--fail` makes every answer fail, to see the error message. In the Claude desktop app the same servers are in `.claude/launch.json`, and PyCharm has a "Preview site" run configuration.
 
-After changing the form, test in the browser at phone width as well: the yes flow, the no flow, "Ändra mitt svar", an empty name, and the failure message.
+After changing the form, test in the browser at phone width as well: the yes flow, the no flow, "Ändra mitt svar", an empty name, the failure message, and coming back after answering ("Du har redan svarat", "Svara för någon annan").
 
 ## Privacy
 
-- Guests' names, age groups and dietary needs are personal data. They live only in the Google Sheet. Never put real answers, guest lists or email addresses in the repository, in test data or in commit messages. Use made-up names such as "Anna Testsson" when testing.
+- Guests' names, age groups and dietary needs are personal data. They live only in the Google Sheet, plus a copy of the guest's own answer in their own browser's storage. Never put real answers, guest lists or email addresses in the repository, in test data or in commit messages. Use made-up names such as "Anna Testsson" when testing.
 - GitHub Pages serves every tracked file in this repository publicly, including this file and README.md. Do not write anything here that should not be public.
 - No secrets belong in the repository. The Apps Script address in `js/config.js` is public by nature.
 

@@ -52,7 +52,7 @@ If you change `Code.gs` later, paste it in again and make a new version under De
 
 - "Svar" has one row per person: time, Kommer or Kommer inte, name, age group, that person's specialkost, who sent the answer, and an answer id.
 - "Summering" has the totals: how many are 13 or older, how many children of 12 or younger, how many answers, and a list of everyone with specialkost and what they need. It is rewritten after every answer. If you edit or delete rows by hand, use the menu Släktfest, then "Uppdatera summeringen".
-- If a guest presses "Ändra mitt svar" and sends again, the new answer replaces the old one. If the same family answers again later from a fresh visit, both answers are kept, so look for doubles before counting.
+- If a guest presses "Ändra mitt svar" and sends again, the new answer replaces the old one. A guest who comes back on the same device sees "Du har redan svarat från den här enheten" with the earlier answer, and can change it there or press "Svara för någon annan" for a separate answer. If the same family answers again from another device, both answers are kept, so look for doubles before counting.
 
 ## Preview on your own computer
 
@@ -87,4 +87,4 @@ Nothing here costs money. The one thing that can be worth paying for is an own a
 
 ## Privacy
 
-Names, age groups and dietary needs are personal data. They are stored only in the Google Sheet, never in this repository. Keep the sheet shared with the organisers only, and delete it when the party is over.
+Names, age groups and dietary needs are personal data. They are stored only in the Google Sheet, never in this repository. The guest's own browser also keeps a copy of the answer they sent, on their device only, so the page can show it when they come back. Keep the sheet shared with the organisers only, and delete it when the party is over.
