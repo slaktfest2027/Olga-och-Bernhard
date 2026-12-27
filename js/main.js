@@ -336,8 +336,7 @@
     if (section.scrollIntoView) section.scrollIntoView();
   }
 
-  function onSubmit(event) {
-    event.preventDefault();
+  function sendAnswer() {
     if (sending) return;
     sendError.hidden = true;
     var payload = collect();
@@ -382,7 +381,19 @@
   });
 
   addButton.addEventListener('click', function () { addPerson(true); });
-  form.addEventListener('submit', onSubmit);
+
+  // Only the "Skicka svar" button sends. The Enter key ("Go" on a phone
+  // keyboard) must never send a half-filled answer: in a text box it only
+  // puts the keyboard away.
+  sendButton.addEventListener('click', sendAnswer);
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+  form.addEventListener('keydown', function (event) {
+    var target = event.target;
+    if (event.key !== 'Enter' && event.keyCode !== 13) return;
+    if (target.tagName !== 'INPUT') return;
+    event.preventDefault();
+    if (target.type === 'text') target.blur();
+  });
 
   $('change').addEventListener('click', function () {
     thanks.hidden = true;

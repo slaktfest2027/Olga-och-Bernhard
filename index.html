@@ -107,7 +107,7 @@
           <div class="field">
             <label for="decliner">Ditt namn</label>
             <p class="help" id="decliner-help">Så att vi vet vem som har svarat.</p>
-            <input type="text" id="decliner" maxlength="120" autocomplete="name" autocapitalize="words" spellcheck="false" aria-describedby="decliner-help">
+            <input type="text" id="decliner" enterkeyhint="done" maxlength="120" autocomplete="name" autocapitalize="words" spellcheck="false" aria-describedby="decliner-help">
             <p class="error" id="err-decliner" hidden>Skriv ditt namn här.</p>
           </div>
         </div>
@@ -121,7 +121,7 @@
             <p id="send-error-mail" hidden><a id="send-error-mail-link" class="btn btn-secondary" href="#">Skicka svaret som mejl i stället</a></p>
           </div>
 
-          <button type="submit" id="send" class="btn">Skicka svar</button>
+          <button type="button" id="send" class="btn">Skicka svar</button>
         </div>
       </form>
 
@@ -159,7 +159,7 @@
       <legend>Person <span class="person-nr"></span></legend>
       <div class="field">
         <label class="name-label">Namn</label>
-        <input type="text" class="name" maxlength="80" autocapitalize="words" spellcheck="false">
+        <input type="text" class="name" enterkeyhint="done" maxlength="80" autocapitalize="words" spellcheck="false">
         <p class="error name-error" hidden>Skriv ett namn här.</p>
       </div>
       <div class="age">
@@ -175,7 +175,7 @@
       <div class="field diet-field">
         <label class="diet-label">Specialkost <span class="optional">(om det behövs)</span></label>
         <p class="help diet-help">Till exempel vegetariskt, veganskt, laktosfritt eller glutenfritt. Lämna rutan tom annars.</p>
-        <input type="text" class="diet" maxlength="200" autocomplete="off">
+        <input type="text" class="diet" enterkeyhint="done" maxlength="200" autocomplete="off">
       </div>
       <button type="button" class="remove">Ta bort den här personen</button>
     </fieldset>
