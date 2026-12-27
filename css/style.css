@@ -239,11 +239,16 @@ h1:after {
 }
 
 .facts dt {
+  color: var(--accent);
   font-weight: bold;
 }
 
 .facts dd {
   margin: 0;
+}
+
+.address {
+  display: block;
 }
 
 /* ---------- Reply ---------- */
@@ -273,6 +278,10 @@ h3 {
 
 .reply-by {
   font-weight: bold;
+}
+
+.contact-line {
+  margin: 1.6rem 0 0;
 }
 
 fieldset {
@@ -452,6 +461,17 @@ a:focus,
   color: var(--accent);
 }
 
+/* A smaller button for a link that leads away from the page, so it never
+   competes with "Skicka svar". */
+.btn-small {
+  display: inline-block;
+  width: auto;
+  min-height: 0;
+  margin: 0.6rem 0 0.2rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 1rem;
+}
+
 .btn[disabled] {
   opacity: 0.6;
   cursor: default;
@@ -500,14 +520,32 @@ a:focus,
 
 /* ---------- Sign-off ---------- */
 
+/* Centred like the title, so the letter closes the way it opens. */
 .signoff {
   margin-top: 3rem;
+  text-align: center;
+}
+
+.signoff:before {
+  content: "";
+  display: block;
+  width: 3.2rem;
+  height: 3px;
+  margin: 0 auto 1.6rem;
+  background: var(--ochre);
+}
+
+.signoff p {
+  margin-bottom: 1.3rem;
+  font-style: italic;
 }
 
 .organisers {
   margin: 0;
   padding: 0;
   list-style: none;
+  font-weight: 600;
+  line-height: 1.75;
 }
 
 .foot {
@@ -516,13 +554,26 @@ a:focus,
   border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 0.85rem;
+  text-align: center;
 }
 
 .foot p:empty {
   display: none;
 }
 
-/* ---------- Draft banner (only while config.js is unfinished) ---------- */
+/* ---------- Draft marks (only while config.js is unfinished) ---------- */
+
+/* Sits in the text where a missing value belongs. */
+.missing {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  background: var(--error);
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.9em;
+  font-style: normal;
+  font-weight: bold;
+}
 
 .draft {
   padding: 0.7rem 1.1rem;

@@ -15,14 +15,16 @@ If sending fails, the guest is offered a button that opens a ready-written email
 
 ## Before the link goes out
 
-Fill in `js/config.js`. While anything there still starts with `[NEEDS INPUT`, the page shows a red "UTKAST" banner.
+Fill in `js/config.js`. While anything there still starts with `[NEEDS INPUT`, the page shows a red "UTKAST" banner, and a red "SAKNAS" mark in the text where the value belongs.
 
 - `endpoint`: the address answers are sent to. See "Collecting the answers" below.
 - `contactEmail`: who guests can write to. Also used for the email fallback.
-- `replyBy`: optional last reply date, shown above the form.
+- `replyBy`: the sentence with the last reply date, shown above the form, for example "Svara senast den 31 januari 2027.". Set it to `""` to show no date at all.
 - `privacy`: the small print at the bottom. Check that it says what the organisers actually intend.
 
 The invitation text itself is in `index.html`.
+
+The link preview tags at the top of `index.html` (`og:url` and `og:image`) hold the page's complete address. Change both if the page moves to another address.
 
 Also check before sending:
 
@@ -77,6 +79,8 @@ Nothing here costs money. The one thing that can be worth paying for is an own a
 - `js/config.js`: settings, see above.
 - `js/main.js`: the form.
 - `assets/huset.jpg`: the photograph, cropped from the draft invitation.
+- `assets/preview.jpg`: the same photograph cut to 1200 × 630 for link previews in Messenger, SMS and mail apps.
+- `assets/favicon.png`, `assets/apple-touch-icon.png`: the small house shown in the browser tab and on a phone's home screen.
 - `assets/fonts/`: the fonts Bitter (text) and Kalam (the handwritten note), both under the SIL Open Font License. The licence texts are in the same folder.
 - `apps-script/Code.gs`: the script that goes into the Google Sheet. Not used by the page directly.
 - `tools/dev_server.py`: local preview server.

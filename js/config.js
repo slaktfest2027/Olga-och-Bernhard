@@ -13,7 +13,7 @@ window.SLAKTFEST = {
   contactEmail: "[NEEDS INPUT: contact email]",
 
   // Optional. For example "Svara senast den 31 mars 2027." Leave "" to hide.
-  replyBy: "",
+  replyBy: "[NEEDS INPUT: last reply date]",
 
   // Shown in small print at the bottom of the page. Leave "" to hide.
   privacy: "Uppgifterna du lämnar används bara av arrangörsgruppen för att planera släktfesten.",

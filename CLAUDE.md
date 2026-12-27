@@ -38,7 +38,7 @@ It should read like a family letter with a snapshot from the album glued in, not
 
 - `index.html`: invitation text and form markup. All guest-facing text is here or in `js/main.js`.
 - `css/style.css`: styling.
-- `js/config.js`: endpoint, contact email, reply date, privacy line. Values starting with `[NEEDS INPUT` show a red draft banner.
+- `js/config.js`: endpoint, contact email, reply date, privacy line. Values starting with `[NEEDS INPUT` show a red draft banner and a red "SAKNAS" mark in the text.
 - `js/main.js`: form behaviour and sending.
 - `apps-script/Code.gs`: receives answers and writes the sheet.
 - `tools/dev_server.py`: local preview server with a stand-in for the sheet.

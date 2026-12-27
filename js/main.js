@@ -10,8 +10,12 @@
 
   function $(id) { return document.getElementById(id); }
 
+  function isPlaceholder(value) {
+    return /^\[NEEDS INPUT/.test(value || '');
+  }
+
   function isMissing(value) {
-    return !value || /^\[NEEDS INPUT/.test(value);
+    return !value || isPlaceholder(value);
   }
 
   // On your own computer the form never talks to the real sheet: it posts to
@@ -44,6 +48,7 @@
     var missing = [];
     if (isMissing(CONFIG.endpoint)) missing.push('adressen dit svaren skickas');
     if (isMissing(CONFIG.contactEmail)) missing.push('kontaktadress');
+    if (isPlaceholder(CONFIG.replyBy)) missing.push('sista svarsdag');
     if (!missing.length) return;
     var banner = $('draft');
     banner.textContent = 'UTKAST. Sidan är inte klar att skickas ut. Saknas i js/config.js: ' +
@@ -51,20 +56,35 @@
     banner.hidden = false;
   }
 
+  // A red mark in the page where a value from config.js is still missing,
+  // so nobody sends the link out with a hole in the text.
+  function missingMark(what) {
+    var mark = document.createElement('strong');
+    mark.className = 'missing';
+    mark.textContent = 'SAKNAS: ' + what;
+    return mark;
+  }
+
   function fillStaticText() {
-    if (CONFIG.replyBy) {
-      $('reply-by').textContent = CONFIG.replyBy;
-      $('reply-by').hidden = false;
+    var replyBy = $('reply-by');
+    if (isPlaceholder(CONFIG.replyBy)) {
+      replyBy.textContent = 'Svara senast ';
+      replyBy.appendChild(missingMark('sista svarsdag'));
+      replyBy.hidden = false;
+    } else if (CONFIG.replyBy) {
+      replyBy.textContent = CONFIG.replyBy;
+      replyBy.hidden = false;
     }
     $('privacy').textContent = CONFIG.privacy || '';
 
-    if (contactEmail) {
-      var links = document.querySelectorAll('[data-contact-link]');
-      for (var i = 0; i < links.length; i++) {
+    var links = document.querySelectorAll('[data-contact-link]');
+    for (var i = 0; i < links.length; i++) {
+      if (contactEmail) {
         links[i].href = 'mailto:' + contactEmail;
         links[i].textContent = contactEmail;
+      } else {
+        links[i].parentNode.replaceChild(missingMark('kontaktadress'), links[i]);
       }
-      $('thanks-contact').hidden = false;
     }
   }
 
