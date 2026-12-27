@@ -14,10 +14,10 @@ var SHEET_SUMMARY = 'Summering';
 var HEADERS = ['Tidpunkt', 'Svar', 'Namn', 'Ålder', 'Specialkost', 'Anmäld av', 'Svars-id'];
 var COMING = 'Kommer';
 var NOT_COMING = 'Kommer inte';
-var AGE_LABELS = { '12plus': '12 år eller äldre', 'under12': 'Under 12 år' };
+var AGE_LABELS = { '13plus': '13 år eller äldre', 'upto12': '12 år eller yngre' };
 var MAX_PERSONS = 20;
 var MAX_NAME = 120;
-var MAX_DIET = 500;
+var MAX_DIET = 200;
 
 /** Run once by hand after pasting the code. Creates the two sheets. */
 function setup() {
@@ -69,7 +69,6 @@ function buildRows(data, now) {
   if (!Array.isArray(data.persons) || !data.persons.length) throw new Error('Inga namn.');
   if (data.persons.length > MAX_PERSONS) throw new Error('För många personer.');
 
-  var diet = text_(data.diet, MAX_DIET);
   var rows = [];
   var first = '';
   for (var i = 0; i < data.persons.length; i++) {
@@ -83,7 +82,7 @@ function buildRows(data, now) {
       data.attending ? COMING : NOT_COMING,
       name,
       data.attending ? AGE_LABELS[person.age] : '',
-      i === 0 && data.attending ? diet : '',
+      data.attending ? text_(person.diet, MAX_DIET) : '',
       first,
       id
     ]);
@@ -101,8 +100,8 @@ function updateSummary() {
   var out = [
     ['Släktfest 2027: summering', ''],
     ['', ''],
-    ['Kommer, 12 år eller äldre', summary.older],
-    ['Kommer, barn under 12 år', summary.children],
+    ['Kommer, 13 år eller äldre', summary.older],
+    ['Kommer, barn 12 år eller yngre', summary.children],
     ['Kommer, totalt', summary.older + summary.children],
     ['', ''],
     ['Antal svar: kommer', summary.yesAnswers],
@@ -110,7 +109,7 @@ function updateSummary() {
     ['', ''],
     ['Uppdaterad', new Date()],
     ['', ''],
-    ['Specialkost (anmäld av)', 'Önskemål']
+    ['Specialkost', 'Önskemål']
   ].concat(summary.diets);
 
   sheet.clearContents();
@@ -130,8 +129,8 @@ function summarise(values) {
     if (!row[2]) continue; // a row someone has emptied by hand
     var coming = row[1] === COMING;
     if (coming) {
-      if (row[3] === AGE_LABELS.under12) result.children += 1; else result.older += 1;
-      if (row[4]) result.diets.push([row[5], row[4]]);
+      if (row[3] === AGE_LABELS.upto12) result.children += 1; else result.older += 1;
+      if (row[4]) result.diets.push([row[2], row[4]]);
     }
     var id = row[6] || ('rad-' + i);
     if (!seen[id]) {

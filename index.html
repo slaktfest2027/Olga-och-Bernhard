@@ -76,7 +76,7 @@
       <p id="reply-by" class="reply-by" hidden></p>
 
       <noscript>
-        <p class="notice">Formuläret fungerar inte i den här webbläsaren. Svara i stället med ett mejl till arrangörerna: skriv namnen på alla som kommer och vilka som är under 12 år.</p>
+        <p class="notice">Formuläret fungerar inte i den här webbläsaren. Svara i stället med ett mejl till arrangörerna: skriv namnen på alla som kommer och vilka som är 12 år eller yngre.</p>
       </noscript>
 
       <form id="osa" novalidate hidden>
@@ -101,12 +101,6 @@
           <div id="persons"></div>
 
           <button type="button" id="add-person" class="btn btn-secondary">+ Lägg till en person</button>
-
-          <div class="field">
-            <label for="diet">Specialkost</label>
-            <p class="help" id="diet-help">Behöver någon till exempel vegetariskt, veganskt, laktosfritt eller glutenfritt? Skriv vem och vad. Lämna rutan tom annars.</p>
-            <textarea id="diet" rows="3" maxlength="500" aria-describedby="diet-help"></textarea>
-          </div>
         </div>
 
         <div id="part-nej" hidden>
@@ -135,7 +129,6 @@
         <h3 id="thanks-title">Tack, vi har fått ditt svar!</h3>
         <p id="thanks-lead"></p>
         <ul id="thanks-list"></ul>
-        <p id="thanks-diet" hidden></p>
         <p id="thanks-note">Svaret är inte bindande. Vi återkommer med en riktig inbjudan.</p>
         <p id="thanks-contact" hidden>Har något blivit fel? Tryck på knappen här under, eller mejla <a data-contact-link href="#"></a>.</p>
         <button type="button" id="change" class="btn btn-secondary">Ändra mitt svar</button>
@@ -171,13 +164,18 @@
       </div>
       <div class="age">
         <label class="choice choice-small">
-          <input type="radio" value="12plus" checked>
-          <span>12 år eller äldre</span>
+          <input type="radio" value="13plus" checked>
+          <span>13 år eller äldre</span>
         </label>
         <label class="choice choice-small">
-          <input type="radio" value="under12">
-          <span>Barn under 12 år</span>
+          <input type="radio" value="upto12">
+          <span>Barn, 12 år eller yngre</span>
         </label>
+      </div>
+      <div class="field diet-field">
+        <label class="diet-label">Specialkost <span class="optional">(om det behövs)</span></label>
+        <p class="help diet-help">Till exempel vegetariskt, veganskt, laktosfritt eller glutenfritt. Lämna rutan tom annars.</p>
+        <input type="text" class="diet" maxlength="200" autocomplete="off">
       </div>
       <button type="button" class="remove">Ta bort den här personen</button>
     </fieldset>

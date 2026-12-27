@@ -303,6 +303,19 @@ legend {
   font-weight: bold;
 }
 
+.optional {
+  font-weight: normal;
+}
+
+.person .diet-field {
+  margin-top: 0.5rem;
+}
+
+.person .diet-help {
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+}
+
 #part-ja > .field,
 #part-nej > .field {
   margin-top: 2rem;

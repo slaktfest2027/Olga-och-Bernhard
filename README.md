@@ -8,9 +8,8 @@ Plain HTML, CSS and JavaScript. No build step, no libraries, no fonts or scripts
 
 1. Opens the link.
 2. Picks "Ja, vi vill gärna komma" or "Nej, vi kan tyvärr inte komma".
-3. If yes: writes one name per box, and for each person picks "12 år eller äldre" or "Barn under 12 år". "+ Lägg till en person" adds another box, so a couple or a family sends one answer together.
-4. Optionally writes dietary needs.
-5. Presses "Skicka svar" and sees a receipt listing what was registered.
+3. If yes: writes one name per box, and for each person picks "13 år eller äldre" or "Barn, 12 år eller yngre" and, if needed, writes that person's specialkost. "+ Lägg till en person" adds another box, so a couple or a family sends one answer together.
+4. Presses "Skicka svar" and sees a receipt listing what was registered.
 
 If sending fails, the guest is offered a button that opens a ready-written email with the same answer.
 
@@ -49,8 +48,8 @@ If you change `Code.gs` later, paste it in again and make a new version under De
 
 ### What the sheet looks like
 
-- "Svar" has one row per person: time, Kommer or Kommer inte, name, age group, dietary needs, who sent the answer, and an answer id.
-- "Summering" has the totals: how many are 12 or older, how many children under 12, how many answers, and the list of dietary needs. It is rewritten after every answer. If you edit or delete rows by hand, use the menu Släktfest, then "Uppdatera summeringen".
+- "Svar" has one row per person: time, Kommer or Kommer inte, name, age group, that person's specialkost, who sent the answer, and an answer id.
+- "Summering" has the totals: how many are 13 or older, how many children of 12 or younger, how many answers, and a list of everyone with specialkost and what they need. It is rewritten after every answer. If you edit or delete rows by hand, use the menu Släktfest, then "Uppdatera summeringen".
 - If a guest presses "Ändra mitt svar" and sends again, the new answer replaces the old one. If the same family answers again later from a fresh visit, both answers are kept, so look for doubles before counting.
 
 ## Preview on your own computer

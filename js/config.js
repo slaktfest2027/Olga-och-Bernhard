@@ -6,7 +6,7 @@ window.SLAKTFEST = {
   // The Google Apps Script web app that writes answers to the Google Sheet.
   // It is the URL ending in /exec that you get when you deploy the script
   // (see README.md, "Collecting the answers").
-  endpoint: "[NEEDS INPUT: Apps Script web app URL]",
+  endpoint: "https://script.google.com/macros/s/AKfycbx_IdZZb-1Ag0BO3hvF9QH2tMdAPFFpvQJeEKyQUtsEEglgPnMH_JF5RGpAfiMa7lrVuA/exec",
 
   // Shown to guests who need help, and used for the "send as email instead"
   // fallback if the form can't reach the sheet.

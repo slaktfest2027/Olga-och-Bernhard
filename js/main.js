@@ -6,7 +6,7 @@
   var CONFIG = window.SLAKTFEST || {};
   var MAX_PERSONS = 20;
   var SEND_TIMEOUT_MS = 25000;
-  var AGE_LABELS = { '12plus': '12 år eller äldre', 'under12': 'barn under 12 år' };
+  var AGE_LABELS = { '13plus': '13 år eller äldre', 'upto12': '12 år eller yngre' };
 
   function $(id) { return document.getElementById(id); }
 
@@ -117,6 +117,13 @@
     nameInput.setAttribute('autocomplete', persons.children.length ? 'off' : 'name');
     row.querySelector('.name-error').id = nameId + '-fel';
 
+    var dietId = 'kost-' + rowCounter;
+    row.querySelector('.diet-label').setAttribute('for', dietId);
+    row.querySelector('.diet-help').id = dietId + '-hjalp';
+    var dietInput = row.querySelector('.diet');
+    dietInput.id = dietId;
+    dietInput.setAttribute('aria-describedby', dietId + '-hjalp');
+
     var radios = row.querySelectorAll('input[type="radio"]');
     for (var i = 0; i < radios.length; i++) radios[i].name = 'alder-' + rowCounter;
 
@@ -151,8 +158,12 @@
     for (var i = 0; i < rows.length; i++) {
       var name = clean(rows[i].querySelector('.name').value);
       if (!name) continue; // empty rows are simply left out
-      var under12 = rows[i].querySelector('input[value="under12"]').checked;
-      list.push({ name: name, age: under12 ? 'under12' : '12plus' });
+      var child = rows[i].querySelector('input[value="upto12"]').checked;
+      list.push({
+        name: name,
+        age: child ? 'upto12' : '13plus',
+        diet: clean(rows[i].querySelector('.diet').value)
+      });
     }
     return list;
   }
@@ -165,11 +176,11 @@
     var older = 0;
     var children = 0;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].age === 'under12') children += 1; else older += 1;
+      if (list[i].age === 'upto12') children += 1; else older += 1;
     }
     var parts = [];
-    if (older) parts.push(older + ' som är 12 år eller äldre');
-    if (children) parts.push(children + ' barn under 12 år');
+    if (older) parts.push(older + ' som är 13 år eller äldre');
+    if (children) parts.push(children + ' barn som är 12 år eller yngre');
     return parts.join(' och ');
   }
 
@@ -208,14 +219,23 @@
       var name = clean(decliner.value);
       setInvalid(decliner, $('err-decliner'), !name);
       if (!name) { decliner.focus(); return null; }
-      return { id: answerId, attending: false, persons: [{ name: name, age: '12plus' }], diet: '' };
+      return { id: answerId, attending: false, persons: [{ name: name, age: '13plus', diet: '' }] };
     }
 
+    // A name is missing if nobody at all is named, or if a box has a
+    // specialkost written in it but no name: that answer would otherwise be lost.
     var list = readPersons();
-    var firstName = persons.querySelector('.name');
-    setInvalid(firstName, persons.querySelector('.name-error'), !list.length);
-    if (!list.length) { firstName.focus(); return null; }
-    return { id: answerId, attending: true, persons: list, diet: clean($('diet').value) };
+    var rows = persons.children;
+    var firstInvalid = null;
+    for (var i = 0; i < rows.length; i++) {
+      var nameInput = rows[i].querySelector('.name');
+      var missing = !clean(nameInput.value) &&
+        ((i === 0 && !list.length) || !!clean(rows[i].querySelector('.diet').value));
+      setInvalid(nameInput, rows[i].querySelector('.name-error'), missing);
+      if (missing && !firstInvalid) firstInvalid = nameInput;
+    }
+    if (firstInvalid) { firstInvalid.focus(); return null; }
+    return { id: answerId, attending: true, persons: list };
   }
 
   function setSending(on) {
@@ -253,6 +273,12 @@
     });
   }
 
+  // "Anna Berg, 13 år eller äldre. Specialkost: laktosfritt"
+  function personAsText(person) {
+    return person.name + ', ' + AGE_LABELS[person.age] +
+      (person.diet ? '. Specialkost: ' + person.diet : '');
+  }
+
   function answerAsText(payload) {
     var lines = ['Svar på intressekollen inför släktfesten den 28 augusti 2027.', ''];
     if (!payload.attending) {
@@ -260,9 +286,8 @@
     } else {
       lines.push('Vi vill gärna komma:');
       for (var i = 0; i < payload.persons.length; i++) {
-        lines.push('- ' + payload.persons[i].name + ' (' + AGE_LABELS[payload.persons[i].age] + ')');
+        lines.push('- ' + personAsText(payload.persons[i]));
       }
-      if (payload.diet) lines.push('', 'Specialkost: ' + payload.diet);
     }
     return lines.join('\r\n');
   }
@@ -292,19 +317,16 @@
         (payload.persons.length === 1 ? ' person:' : ' personer:');
       for (var i = 0; i < payload.persons.length; i++) {
         var item = document.createElement('li');
-        item.textContent = payload.persons[i].name + ', ' + AGE_LABELS[payload.persons[i].age];
+        item.textContent = personAsText(payload.persons[i]);
         list.appendChild(item);
       }
-      $('thanks-diet').textContent = payload.diet ? 'Specialkost: ' + payload.diet : '';
       $('thanks-note').textContent = 'Svaret är inte bindande. Vi återkommer med en riktig inbjudan.';
     } else {
       $('thanks-lead').textContent = 'Vi har antecknat att ni tyvärr inte kan komma. Tack för att du svarade, ' +
         payload.persons[0].name + '.';
-      $('thanks-diet').textContent = '';
       $('thanks-note').textContent = 'Skulle det ändra sig är ni varmt välkomna att svara igen.';
     }
     list.hidden = !payload.attending;
-    $('thanks-diet').hidden = !$('thanks-diet').textContent;
 
     form.hidden = true;
     thanks.hidden = false;
