@@ -8,14 +8,14 @@ Plain HTML, CSS and JavaScript. No build step, no libraries, no fonts or scripts
 
 1. Opens the link.
 2. Picks "Ja, vi vill gärna komma" or "Nej, vi kan tyvärr inte komma".
-3. If yes: writes one name per box, and for each person picks "13 år eller äldre" or "Barn, 12 år eller yngre" and, if needed, writes that person's specialkost. "+ Lägg till en person" adds another box, so a couple or a family sends one answer together.
+3. If yes: writes one name per box, and for each person picks "Vuxen, 12 år eller äldre" or "Barn under 12 år" (the organisers' rule: from your 12th birthday you count as an adult) and, if needed, writes that person's specialkost. "+ Lägg till en person" adds another box, so a couple or a family sends one answer together.
 4. Presses "Skicka svar" and sees a receipt listing what was registered.
 
 If sending fails, the guest is offered a button that opens a ready-written email with the same answer.
 
 ## Before the link goes out
 
-Fill in `js/config.js`. While anything there still starts with `[NEEDS INPUT`, the page shows a red "UTKAST" banner, and a red "SAKNAS" mark in the text where the value belongs. One more mark sits by the price in `index.html`, for the open question whether half price is for children under 12 or 12 and under; delete that element by hand once the price line and the form agree.
+Fill in `js/config.js`. While anything there still starts with `[NEEDS INPUT`, the page shows a red "UTKAST" banner, and a red "SAKNAS" mark in the text where the value belongs. An open question that is not a config value can be marked by hand in `index.html` with `<strong class="missing missing-block" data-missing="short name">SAKNAS: the question</strong>`; it is listed in the banner too, and is deleted by hand once it is settled.
 
 - `endpoint`: the address answers are sent to. See "Collecting the answers" below.
 - `contactEmail`: who guests can write to. Also used for the email fallback.
@@ -51,7 +51,7 @@ If you change `Code.gs` later, paste it in again and make a new version under De
 ### What the sheet looks like
 
 - "Svar" has one row per person: time, Kommer or Kommer inte, name, age group, that person's specialkost, who sent the answer, and an answer id.
-- "Summering" has the totals: how many are 13 or older, how many children of 12 or younger, how many answers, and a list of everyone with specialkost and what they need. It is rewritten after every answer. If you edit or delete rows by hand, use the menu Släktfest, then "Uppdatera summeringen".
+- "Summering" has the totals: how many adults (12 or older), how many children under 12, how many answers, and a list of everyone with specialkost and what they need. It is rewritten after every answer. If you edit or delete rows by hand, use the menu Släktfest, then "Uppdatera summeringen".
 - If a guest presses "Ändra mitt svar" and sends again, the new answer replaces the old one. A guest who comes back on the same device sees "Du har redan svarat från den här enheten" with the earlier answer, and can change it there or press "Svara för någon annan" for a separate answer. If the same family answers again from another device, both answers are kept, so look for doubles before counting.
 
 ## Preview on your own computer

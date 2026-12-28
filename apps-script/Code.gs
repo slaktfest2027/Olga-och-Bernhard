@@ -14,7 +14,11 @@ var SHEET_SUMMARY = 'Summering';
 var HEADERS = ['Tidpunkt', 'Svar', 'Namn', 'Ålder', 'Specialkost', 'Anmäld av', 'Svars-id'];
 var COMING = 'Kommer';
 var NOT_COMING = 'Kommer inte';
-var AGE_LABELS = { '13plus': '13 år eller äldre', 'upto12': '12 år eller yngre' };
+// The organisers' rule: from your 12th birthday you count as an adult.
+var AGE_LABELS = { 'adult': '12 år eller äldre', 'child': 'Barn under 12 år' };
+// What the page sent before the age limit was settled. Still accepted, so
+// this script can be redeployed before the new page is published.
+var OLD_AGE_KEYS = { '13plus': 'adult', 'upto12': 'child' };
 var MAX_PERSONS = 20;
 var MAX_NAME = 120;
 var MAX_DIET = 200;
@@ -75,13 +79,14 @@ function buildRows(data, now) {
     var person = data.persons[i] || {};
     var name = text_(person.name, MAX_NAME);
     if (!name) throw new Error('Namn saknas.');
-    if (!AGE_LABELS.hasOwnProperty(person.age)) throw new Error('Ogiltig ålder.');
+    var age = OLD_AGE_KEYS.hasOwnProperty(person.age) ? OLD_AGE_KEYS[person.age] : person.age;
+    if (!AGE_LABELS.hasOwnProperty(age)) throw new Error('Ogiltig ålder.');
     if (i === 0) first = name;
     rows.push([
       now,
       data.attending ? COMING : NOT_COMING,
       name,
-      data.attending ? AGE_LABELS[person.age] : '',
+      data.attending ? AGE_LABELS[age] : '',
       data.attending ? text_(person.diet, MAX_DIET) : '',
       first,
       id
@@ -100,9 +105,9 @@ function updateSummary() {
   var out = [
     ['Släktfest 2027: summering', ''],
     ['', ''],
-    ['Kommer, 13 år eller äldre', summary.older],
-    ['Kommer, barn 12 år eller yngre', summary.children],
-    ['Kommer, totalt', summary.older + summary.children],
+    ['Kommer, vuxna (12 år eller äldre)', summary.adults],
+    ['Kommer, barn under 12 år', summary.children],
+    ['Kommer, totalt', summary.adults + summary.children],
     ['', ''],
     ['Antal svar: kommer', summary.yesAnswers],
     ['Antal svar: kommer inte', summary.noAnswers],
@@ -122,14 +127,14 @@ function updateSummary() {
 
 /** Counts rows from the "Svar" sheet. No Google services in here either. */
 function summarise(values) {
-  var result = { older: 0, children: 0, yesAnswers: 0, noAnswers: 0, diets: [] };
+  var result = { adults: 0, children: 0, yesAnswers: 0, noAnswers: 0, diets: [] };
   var seen = {};
   for (var i = 0; i < values.length; i++) {
     var row = values[i];
     if (!row[2]) continue; // a row someone has emptied by hand
     var coming = row[1] === COMING;
     if (coming) {
-      if (row[3] === AGE_LABELS.upto12) result.children += 1; else result.older += 1;
+      if (row[3] === AGE_LABELS.child) result.children += 1; else result.adults += 1;
       if (row[4]) result.diets.push([row[2], row[4]]);
     }
     var id = row[6] || ('rad-' + i);

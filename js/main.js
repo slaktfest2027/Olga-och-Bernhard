@@ -6,7 +6,8 @@
   var CONFIG = window.SLAKTFEST || {};
   var MAX_PERSONS = 20;
   var SEND_TIMEOUT_MS = 25000;
-  var AGE_LABELS = { '13plus': '13 år eller äldre', 'upto12': '12 år eller yngre' };
+  // The organisers' rule: from your 12th birthday you count as an adult.
+  var AGE_LABELS = { 'adult': 'vuxen', 'child': 'barn under 12 år' };
 
   function $(id) { return document.getElementById(id); }
 
@@ -181,10 +182,10 @@
     for (var i = 0; i < rows.length; i++) {
       var name = clean(rows[i].querySelector('.name').value);
       if (!name) continue; // empty rows are simply left out
-      var child = rows[i].querySelector('input[value="upto12"]').checked;
+      var child = rows[i].querySelector('input[value="child"]').checked;
       list.push({
         name: name,
-        age: child ? 'upto12' : '13plus',
+        age: child ? 'child' : 'adult',
         diet: clean(rows[i].querySelector('.diet').value)
       });
     }
@@ -196,14 +197,14 @@
   }
 
   function countText(list) {
-    var older = 0;
+    var adults = 0;
     var children = 0;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].age === 'upto12') children += 1; else older += 1;
+      if (list[i].age === 'child') children += 1; else adults += 1;
     }
     var parts = [];
-    if (older) parts.push(older + ' som är 13 år eller äldre');
-    if (children) parts.push(children + ' barn som är 12 år eller yngre');
+    if (adults) parts.push(adults + (adults === 1 ? ' vuxen' : ' vuxna'));
+    if (children) parts.push(children + ' barn under 12 år');
     return parts.join(' och ');
   }
 
@@ -255,7 +256,8 @@
       if (!name) return null;
       list.push({
         name: name,
-        age: person.age === 'upto12' ? 'upto12' : '13plus',
+        // 'upto12' is what the page stored before the age limit was settled.
+        age: (person.age === 'child' || person.age === 'upto12') ? 'child' : 'adult',
         diet: clean(person.diet).slice(0, 200)
       });
     }
@@ -325,7 +327,7 @@
       var name = clean(decliner.value);
       setInvalid(decliner, $('err-decliner'), !name);
       if (!name) { decliner.focus(); return null; }
-      return { id: answerId, attending: false, persons: [{ name: name, age: '13plus', diet: '' }] };
+      return { id: answerId, attending: false, persons: [{ name: name, age: 'adult', diet: '' }] };
     }
 
     // A name is missing if nobody at all is named, or if a box has a
@@ -379,7 +381,7 @@
     });
   }
 
-  // "Anna Berg, 13 år eller äldre. Specialkost: laktosfritt"
+  // "Anna Berg, vuxen. Specialkost: laktosfritt"
   function personAsText(person) {
     return person.name + ', ' + AGE_LABELS[person.age] +
       (person.diet ? '. Specialkost: ' + person.diet : '');
