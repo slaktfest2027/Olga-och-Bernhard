@@ -403,6 +403,14 @@ a:focus,
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
+/* A second, quieter line inside a choice: what happens after you pick it. */
+.choice-hint {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .person {
   margin: 0 0 1rem;
   padding: 0.9rem 0.9rem 0.5rem;
